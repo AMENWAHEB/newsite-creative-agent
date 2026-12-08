@@ -200,7 +200,7 @@ export const register: Register = on => {
       await update($, stage, () => next.id)
     }
 
-    return { result: { ok: true }, content: [{ type: 'text', text: 'עודכן בלוח.' }] }
+    return { result: 'עודכן בלוח.' }
   })
 
   on('prompt.submit', async ($, e, next) => {
