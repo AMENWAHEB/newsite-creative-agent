@@ -1,0 +1,10 @@
+{
+  "name": "newsite-studio",
+  "version": "0.1.0",
+  "description": "NewSite work board: stage tracker, session updates and cheap-model headline sorting",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "NewSite"
+  },
+  "license": "MIT"
+}

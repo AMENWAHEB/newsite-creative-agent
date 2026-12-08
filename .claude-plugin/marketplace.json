@@ -1,0 +1,5 @@
+{
+  "name": "newsite",
+  "owner": { "name": "NewSite" },
+  "plugins": [{ "name": "newsite-studio", "source": "./mods/newsite-studio" }]
+}
