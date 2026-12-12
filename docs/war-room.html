@@ -1,0 +1,367 @@
+<title>חדר העבודה</title>
+<meta name="claude:search" content="A live control room for a team of AI agents arranged like a sun: a studio manager in the glowing center with rays out to ten specialists, each with its own skills. Type a task and watch the agents pass assignments along the rays, propose, object and decide, in a running transcript beside the diagram, ending in the finished deliverable. Also called an agent war room, multi-agent meeting or AI org chart.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful control room at night
+   IDEA a solar system / sun dial: the manager is the sun, specialists orbit on rays, messages are sparks travelling the rays
+   PICTURE the full sun-and-rays SVG, live: rays light up, sparks fly between agents as they talk
+   COLOUR night violet ground #0e0b1c, brand purple #6B46C1 to blue sun with gold core, one hue per agent
+   TYPE Rubik 800 display + Heebo text (both cover Hebrew)
+   LAYOUT laptop: sun stage (sticky) beside task box + transcript; phone: title, sun, task, transcript */
+:root{color-scheme:dark;--bg:#0e0b1c;--panel:#18142e;--panel2:#211b3d;--line:#3a3163;--ink:#f4f1ff;--mute:#bdb4e0;--brand:#6B46C1;--blue:#3c82f6;--gold:#ffd36b;--red:#ff7a7a;--teal:#4fd1c5}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip;direction:rtl;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{padding-bottom:8px;max-width:1340px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,50px)/1.05 Rubik,Heebo,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--mute);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);max-width:1340px;margin:0 auto;padding-top:12px;align-items:start}
+.stage-col{position:sticky;top:12px;display:grid;gap:12px}
+.fig{position:relative;height:min(74vh,640px);min-height:380px;border-radius:20px;background:radial-gradient(circle at 50% 50%,#2a1f57 0,#161230 45%,#100d22 100%);overflow:hidden;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#fx{pointer-events:none}
+svg text{paint-order:stroke;stroke:#120e26;stroke-width:4px;font-family:Heebo,sans-serif}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node:focus-visible circle.ring{stroke:#fff;stroke-width:3}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.card .dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 19px Rubik,sans-serif;color:#120e26;grid-row:span 2}
+.card b{font-size:17px}
+.card .does{grid-column:1/-1;color:var(--mute);margin:6px 0 4px}
+.skills{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.skills span{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);direction:ltr}
+.side{display:grid;gap:14px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+label{font-weight:700}
+textarea{font:16px/1.5 Heebo,sans-serif;color:var(--ink);background:#0f0c20;border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;width:100%}
+textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:14px Heebo,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--brand)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row button{font:700 15px Heebo,sans-serif;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.row button.primary{background:linear-gradient(90deg,var(--brand),var(--blue));border:0;color:#fff}
+.row button:disabled{opacity:.55;cursor:default}
+.row button:not(:disabled):hover{filter:brightness(1.12)}
+.status{margin:0;color:var(--mute);font-size:14px;min-height:1.4em}
+h2{font:600 20px/1.3 Rubik,sans-serif;margin:6px 0 0}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.msg{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);transition:border-color .4s}
+.msg.now{border-color:var(--gold)}
+.msg .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 16px Rubik,sans-serif;color:#120e26}
+.msg .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mute)}
+.msg .head b{color:var(--ink);font-size:15px}
+.tag{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:#120e26}
+.t-assign{background:var(--gold)}.t-propose{background:var(--teal)}.t-object{background:var(--red)}.t-reply{background:#b9b3d6}.t-decide{background:#c4a8ff}
+.msg p{margin:3px 0 0;white-space:pre-wrap}
+.final{background:linear-gradient(160deg,#2a1f57,#18142e 60%);border:1px solid var(--brand);border-radius:18px;padding:16px 18px}
+.final h3{font:800 22px/1.2 Rubik,sans-serif;margin:0 0 4px}
+.final .lbl{color:var(--gold);font-weight:700;font-size:14px}
+.final .body{white-space:pre-wrap;margin:8px 0 12px}
+.empty{color:var(--mute);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage-col{position:static}.fig{height:420px}}
+@media(max-width:480px){.fig{height:360px;min-height:340px}}
+@media(prefers-reduced-motion:reduce){.msg{transition:none}}
+</style>
+
+<header class="band top">
+  <h1>חדר העבודה</h1>
+  <p class="sub">המנהל במרכז, ומסביבו עשרה סוכנים, כל אחד עם הסקילים שלו. כותבים משימה, והצוות מתכנס: מחלקים עבודה, מציעים, מתנגדים, מכריעים ומוסרים תוצר. לחיצה על סוכן מראה מה הוא יודע לעשות.</p>
+</header>
+
+<main class="band grid">
+  <section class="stage-col" aria-label="מפת הצוות">
+    <div class="fig" id="stage"><svg id="svg" role="img" aria-label="המנהל במרכז וקרניים לעשרה סוכנים"></svg><svg id="fx" aria-hidden="true"></svg></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>משימה</span><span><i style="background:var(--teal)"></i>הצעה</span><span><i style="background:var(--red)"></i>התנגדות</span><span><i style="background:#b9b3d6"></i>תגובה</span><span><i style="background:#c4a8ff"></i>החלטה</span></div>
+    <div class="card" id="agentCard"></div>
+  </section>
+
+  <section class="side">
+    <form id="f">
+      <label for="task">מה המשימה?</label>
+      <textarea id="task" rows="3" placeholder="למשל: 5 פוסטים לאינסטגרם על למה כל עסק צריך אתר"></textarea>
+      <div class="chips" id="presets"></div>
+      <div class="row">
+        <button type="submit" id="go" class="primary" disabled>מתחבר…</button>
+        <button type="button" id="stop" hidden>עצור</button>
+        <button type="button" id="replay">הפעל שוב את הדוגמה</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </form>
+    <h2 id="logTitle"></h2>
+    <ol class="log" id="log"></ol>
+    <article class="final" id="final" hidden>
+      <div class="lbl">התוצר הסופי</div>
+      <h3 id="finalTitle"></h3>
+      <div class="body" id="finalBody"></div>
+      <div class="row"><button type="button" id="copy">העתק את התוצר</button><span class="status" id="copyMsg"></span></div>
+    </article>
+  </section>
+</main>
+
+<script>
+{
+const AG = [
+  {id:'ceo',name:'אורי',role:'מנהל הסטודיו',c:'#ffd36b',does:'מקבל את המשימה, בוחר מי בצוות עובד עליה, מכריע במחלוקות ומוסר את התוצר.',skills:['brainstorming','dispatching-parallel-agents','marketing-council','writing-plans']},
+  {id:'strat',name:'דניאל',role:'אסטרטגיה',c:'#c4a8ff',does:'מיצוב, הצעה, מחיר ותוכנית שיווק. שואל "למה שמישהו יקנה?"',skills:['product-marketing','marketing-plan','offers','pricing','marketing-psychology']},
+  {id:'copy',name:'מאיה',role:'קופי',c:'#f472b6',does:'כותרות, טקסטים למודעות ולדפים, ועריכה עד שזה נשמע אנושי.',skills:['copywriting','ad-creative','copy-editing','humanizer']},
+  {id:'ads',name:'רון',role:'קמפיינים',c:'#fb923c',does:'מבנה קמפיין ב-Meta, תקציב, בדיקות A/B ומדידה.',skills:['ads','ab-testing','conversion-tracking','attribution','analytics']},
+  {id:'social',name:'שירה',role:'סושיאל',c:'#facc15',does:'פוסטים, קרוסלות, רילס ולוח תוכן.',skills:['social','content-strategy','influencer-marketing','community-marketing']},
+  {id:'design',name:'אלון',role:'עיצוב',c:'#4ade80',does:'ויזואל, דפים וממשקים שלא נראים כמו תבנית.',skills:['taste-skill','ui-ux-pro-max','impeccable','apple-design','image']},
+  {id:'video',name:'נועם',role:'וידאו',c:'#2dd4bf',does:'סרטונים, רילס ואנימציות מקוד עד MP4.',skills:['hyperframes','video','media-use','reverse-any-video']},
+  {id:'growth',name:'ליה',role:'צמיחה ו-SEO',c:'#38bdf8',does:'גוגל, חיפוש ב-AI, והמרות בדף.',skills:['seo-audit','ai-seo','schema','cro','seo']},
+  {id:'research',name:'יואב',role:'מחקר',c:'#818cf8',does:'לקוחות, מתחרים ומה חם עכשיו ברשתות.',skills:['customer-research','competitor-profiling','last30days','reverse-engineer-marketing']},
+  {id:'dev',name:'עומר',role:'פיתוח',c:'#a3e635',does:'קוד הבוט, אוטומציות ותרשימים טכניים.',skills:['karpathy-guidelines','systematic-debugging','writing-plans','diagram-design']},
+  {id:'qa',name:'תמר',role:'בקרת איכות',c:'#ff7a7a',does:'בודקת כל תוצר: עובדות, טון, ניסוחים של AI והבטחות שאין לנו.',skills:['verification-before-completion','copy-editing','humanizer','requesting-code-review']}
+];
+const BY = Object.fromEntries(AG.map(a => [a.id, a]));
+const RING = AG.slice(1);
+const TYPES = {assign:'משימה',propose:'הצעה',object:'התנגדות',reply:'תגובה',decide:'החלטה'};
+const TCOL = {assign:'#ffd36b',propose:'#4fd1c5',object:'#ff7a7a',reply:'#b9b3d6',decide:'#c4a8ff'};
+const PRESETS = ['3 מודעות Meta לחנוכה','רעיון לרילס על אתר ב-299₪','תוכנית תוכן לחודש הבא','למה דף הנחיתה לא ממיר?'];
+const CONTEXT = 'NEWSITE בונה אתרים לעסקים קטנים בישראל במנוי של 299₪ לחודש. כלול: עיצוב, דומיין, אחסון ו-SEO. בלי חוזים, בלי הפתעות. תמיכה אישית בעברית ובערבית. קהל: בעלי עסקים קטנים ובינוניים, דוברי עברית וערבית. הכאב: אתרים יקרים, מסובכים, בלי תמיכה. צבעים: סגול #6B46C1, לבן, מעבר כחול-סגול. לא ידוע לנו: המלצות לקוחות, מספרים ותוצאות, מבצעים, מתחרים ספציפיים.';
+
+const EX = {
+  task:'3 מודעות Meta לחנוכה שמביאות בעלי עסקים קטנים להשאיר פרטים',
+  turns:[
+    {from:'ceo',to:'all',type:'assign',text:'משימה: 3 מודעות Meta לחנוכה. מאיה כותבת, אלון על הוויזואל, רון על המבנה, ותמר בודקת. דניאל, תן לנו זווית.'},
+    {from:'strat',to:'ceo',type:'propose',text:'בחנוכה עסקים כבר מתכננים את השנה הבאה. נדבר על התחלה מסודרת: אתר מקצועי ב-299₪ לחודש, בלי חוזה.'},
+    {from:'copy',to:'all',type:'propose',text:'כותרת ראשונה: "אתר מקצועי לעסק שלך ב-299₪ לחודש". בפתיח: אתרים יקרים ובלי תמיכה, ואנחנו ההפך.'},
+    {from:'qa',to:'copy',type:'object',text:'רק בלי "להדליק את העסק", כולם ישתמשו בזה השבוע. ואין לנו מבצע חנוכה מאושר, אז אסור לרמוז על הנחה.'},
+    {from:'copy',to:'qa',type:'reply',text:'מקבלת. חנוכה נשאר בוויזואל בלבד, והמסר נשאר המחיר הקבוע.'},
+    {from:'ads',to:'ceo',type:'propose',text:'שלוש המודעות צריכות לבדוק שלוש זוויות שונות, לא שלושה ניסוחים: מחיר, שפה, הכול כלול. ככה נדע מה עובד.'},
+    {from:'design',to:'all',type:'propose',text:'רקע סגול, חנוכייה מינימלית מקווים לבנים בפינה, והמחיר גדול במרכז. בלי צילומי סטוק.'},
+    {from:'social',to:'design',type:'object',text:'בסטורי הטקסט במרכז נבלע מתחת לכפתורים. צריך גרסה 9:16 עם המחיר בשליש העליון.'},
+    {from:'design',to:'social',type:'reply',text:'צודקת. אכין שני חיתוכים: 1:1 לפיד ו-9:16 לסטורי.'},
+    {from:'research',to:'ceo',type:'propose',text:'חסר נתון: באיזה תחום רוב הלקוחות הקיימים? עם התשובה, הזווית השלישית תדבר בשפה שלהם.'},
+    {from:'ceo',to:'all',type:'decide',text:'מחליט: שלוש זוויות (מחיר, שפה, הכול כלול), חנוכה רק בוויזואל, ובלי הבטחת הנחה. השאלה של יואב עוברת לאמן.'}
+  ],
+  final:{title:'3 מודעות Meta לחנוכה',body:'מודעה 1 · זווית מחיר\nכותרת: אתר מקצועי ב-299₪ לחודש\nטקסט: בלי תשלום גדול מראש ובלי חוזה. עיצוב, דומיין, אחסון ו-SEO במנוי אחד.\nכפתור: לפרטים\n\nמודעה 2 · זווית שפה\nכותרת: תמיכה אישית בעברית ובערבית\nטקסט: כשצריך לשנות משהו באתר, יש לך את מי לשאול, בשפה שלך. אתר מקצועי ב-299₪ לחודש.\nכפתור: שלחו הודעה\n\nמודעה 3 · זווית הכול כלול\nכותרת: עיצוב, דומיין, אחסון ו-SEO\nטקסט: במקום ארבעה ספקים, מנוי חודשי אחד. בלי הפתעות בחשבון.\nכפתור: לפרטים\n\nוויזואל: רקע סגול #6B46C1, חנוכייה מקווים לבנים בפינה, המחיר גדול. חיתוכים 1:1 ו-9:16.\n\nפתוח לאמן: באיזה תחום רוב הלקוחות? האם יש מבצע חנוכה מאושר?'}
+};
+
+const $ = id => document.getElementById(id);
+const svg = $('svg'), fx = $('fx'), stage = $('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let G = {cx:0,cy:0,R:0,rs:0,rn:0,W:0,H:0};
+let active = new Set(AG.map(a => a.id)), speaking = null, selected = 'ceo';
+let run = 0, ctl = null, sample = null;
+
+function pos(id){
+  if (id === 'ceo') return {x:G.cx,y:G.cy};
+  const i = RING.findIndex(a => a.id === id);
+  const ang = -Math.PI/2 + i*2*Math.PI/RING.length;
+  return {x:G.cx + G.R*Math.cos(ang), y:G.cy + G.R*Math.sin(ang)};
+}
+
+function draw(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const small = W < 520;
+  G = {W,H,cx:W/2,cy:H/2 - (small?4:8),R:Math.min(W*0.38,H*0.36),rs:Math.max(34,Math.min(W,H)*0.11),rn:small?17:Math.max(20,Math.min(W,H)*0.045)};
+  let s = `<defs><radialGradient id="sun" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".75" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6B46C1"/></radialGradient><radialGradient id="halo"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<circle cx="${G.cx}" cy="${G.cy}" r="${G.R*0.95}" fill="url(#halo)"/>`;
+  s += `<circle cx="${G.cx}" cy="${G.cy}" r="${G.R}" fill="none" stroke="#3a3163" stroke-dasharray="2 7"/>`;
+  for (const a of RING){
+    const p = pos(a.id), on = active.has(a.id), sp = speaking === a.id;
+    const dx = p.x-G.cx, dy = p.y-G.cy, d = Math.hypot(dx,dy), ux = dx/d, uy = dy/d;
+    s += `<line x1="${G.cx+ux*G.rs}" y1="${G.cy+uy*G.rs}" x2="${p.x-ux*G.rn}" y2="${p.y-uy*G.rn}" stroke="${on?a.c:'#3a3163'}" stroke-opacity="${sp?1:on?.55:.5}" stroke-width="${sp?4:on?2.2:1.2}" stroke-linecap="round"/>`;
+  }
+  for (let k=0;k<24;k++){ const an = k*Math.PI/12, r1 = G.rs*1.08, r2 = G.rs*(k%2?1.22:1.34);
+    s += `<line x1="${G.cx+r1*Math.cos(an)}" y1="${G.cy+r1*Math.sin(an)}" x2="${G.cx+r2*Math.cos(an)}" y2="${G.cy+r2*Math.sin(an)}" stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`; }
+  const ceoSp = speaking === 'ceo';
+  s += `<g class="node" data-id="ceo" tabindex="0" role="button" aria-label="אורי, מנהל הסטודיו"><circle cx="${G.cx}" cy="${G.cy}" r="${G.rs}" fill="url(#sun)" stroke="${ceoSp?'#fff':'#ffd36b'}" stroke-width="${ceoSp?4:1.5}" class="ring"/>`;
+  s += `<text x="${G.cx}" y="${G.cy-2}" text-anchor="middle" font-size="${small?17:20}" font-weight="800" fill="#1b1238" style="stroke:none">אורי</text><text x="${G.cx}" y="${G.cy+(small?16:20)}" text-anchor="middle" font-size="${small?10:13}" font-weight="700" fill="#2a1a55" style="stroke:none">מנהל הסטודיו</text></g>`;
+  for (const a of RING){
+    const p = pos(a.id), on = active.has(a.id), sp = speaking === a.id, sel = selected === a.id;
+    const below = p.y >= G.cy - 2, ly = below ? p.y + G.rn + 16 : p.y - G.rn - (small?8:24);
+    s += `<g class="node" data-id="${a.id}" tabindex="0" role="button" aria-label="${a.name}, ${a.role}" opacity="${on?1:.38}">`;
+    if (sp) s += `<circle cx="${p.x}" cy="${p.y}" r="${G.rn+9}" fill="none" stroke="${a.c}" stroke-opacity=".5" stroke-width="6"/>`;
+    s += `<circle class="ring" cx="${p.x}" cy="${p.y}" r="${G.rn}" fill="${a.c}" stroke="${sel?'#fff':'#120e26'}" stroke-width="${sel?3:2}"/>`;
+    s += `<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="${small?15:17}" font-weight="800" fill="#120e26" style="stroke:none">${a.name[0]}</text>`;
+    s += `<text x="${p.x}" y="${ly}" text-anchor="middle" font-size="14" font-weight="700" fill="#f4f1ff">${small?a.role.split(' ')[0]:a.name}</text>`;
+    if (!small) s += `<text x="${p.x}" y="${ly+17}" text-anchor="middle" font-size="13" fill="#bdb4e0">${a.role}</text>`;
+    s += `</g>`;
+  }
+  svg.innerHTML = s;
+  fx.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+const ro = new ResizeObserver(draw); ro.observe(stage);
+
+function showCard(id){
+  selected = id; const a = BY[id], c = $('agentCard');
+  c.replaceChildren();
+  const dot = document.createElement('div'); dot.className = 'dot'; dot.style.background = a.c; dot.textContent = a.name[0];
+  const nm = document.createElement('b'); nm.textContent = a.name;
+  const rl = document.createElement('div'); rl.style.color = 'var(--mute)'; rl.textContent = a.role;
+  const does = document.createElement('p'); does.className = 'does'; does.textContent = a.does;
+  const sk = document.createElement('div'); sk.className = 'skills';
+  for (const k of a.skills){ const t = document.createElement('span'); t.textContent = k; sk.append(t); }
+  c.append(dot, nm, rl, does, sk); draw();
+}
+svg.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (g) showCard(g.dataset.id); });
+svg.addEventListener('keydown', e => { const g = e.target.closest('[data-id]'); if (g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); showCard(g.dataset.id); } });
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function spark(from, to, color, my){
+  const ids = to === 'all' ? [...active].filter(x => x !== from) : [to];
+  if (reduce || !BY[from]) return wait(250);
+  const dur = 750;
+  const dots = ids.filter(id => BY[id]).map(id => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r', 6); c.setAttribute('fill', color); fx.append(c); return {c, id};
+  });
+  return new Promise(res => {
+    const t0 = performance.now();
+    const tick = now => {
+      const t = Math.min(1, (now-t0)/dur), e = t<.5 ? 2*t*t : 1-((-2*t+2)**2)/2;
+      const a = pos(from);
+      for (const d of dots){
+        const b = pos(d.id), q = (from === 'ceo' || d.id === 'ceo') ? {x:(a.x+b.x)/2,y:(a.y+b.y)/2} : {x:G.cx+((a.x+b.x)/2-G.cx)*0.25,y:G.cy+((a.y+b.y)/2-G.cy)*0.25};
+        const x = (1-e)*(1-e)*a.x + 2*(1-e)*e*q.x + e*e*b.x, y = (1-e)*(1-e)*a.y + 2*(1-e)*e*q.y + e*e*b.y;
+        d.c.setAttribute('cx', x); d.c.setAttribute('cy', y);
+      }
+      if (t < 1 && my === run) requestAnimationFrame(tick); else { dots.forEach(d => d.c.remove()); res(); }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function addMsg(t, animate){
+  const a = BY[t.from] || BY.ceo, type = TYPES[t.type] ? t.type : 'reply';
+  const li = document.createElement('li'); li.className = 'msg' + (animate ? ' now' : '');
+  const av = document.createElement('div'); av.className = 'av'; av.style.background = a.c; av.textContent = a.name[0];
+  const box = document.createElement('div');
+  const head = document.createElement('div'); head.className = 'head';
+  const nm = document.createElement('b'); nm.textContent = a.name;
+  const tg = document.createElement('span'); tg.className = 'tag t-' + type; tg.textContent = TYPES[type];
+  const to = document.createElement('span'); to.textContent = t.to === 'all' ? 'אל כולם' : 'אל ' + (BY[t.to]?.name || 'הצוות');
+  head.append(nm, tg, to);
+  const p = document.createElement('p'); p.textContent = String(t.text || '');
+  box.append(head, p); li.append(av, box); $('log').append(li);
+  return li;
+}
+
+async function step(t, my){
+  if (my !== run) return;
+  const type = TYPES[t.type] ? t.type : 'reply';
+  if (t.type === 'assign' && t.to === 'all') {
+    const named = RING.filter(a => String(t.text).includes(a.name)).map(a => a.id);
+    if (named.length) active = new Set(['ceo', ...named]);
+  }
+  active.add(t.from); if (BY[t.to]) active.add(t.to);
+  speaking = t.from; draw();
+  const li = addMsg(t, true);
+  if (innerWidth > 860) li.scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'});
+  await spark(t.from, t.to, TCOL[type], my);
+  await wait(reduce ? 200 : Math.min(1700, 500 + String(t.text).length * 9));
+  li.classList.remove('now');
+}
+
+function showFinal(f){
+  $('finalTitle').textContent = String(f?.title || 'התוצר');
+  $('finalBody').textContent = String(f?.body || '');
+  $('final').hidden = false; speaking = null; draw();
+}
+function reset(title){
+  run++; $('log').replaceChildren(); $('final').hidden = true; fx.replaceChildren();
+  active = new Set(['ceo']); speaking = null; $('logTitle').textContent = title; draw();
+  return run;
+}
+
+function renderExampleStatic(){
+  $('logTitle').textContent = 'ישיבה לדוגמה (מוקלטת): ' + EX.task;
+  for (const t of EX.turns) addMsg(t, false);
+  showFinal(EX.final);
+}
+async function playExample(){
+  const my = reset('ישיבה לדוגמה (מוקלטת): ' + EX.task);
+  for (const t of EX.turns){ await step(t, my); if (my !== run) return; }
+  showFinal(EX.final);
+}
+$('replay').onclick = playExample;
+
+const presets = $('presets');
+for (const p of PRESETS){ const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.onclick = () => { $('task').value = p; $('task').focus(); }; presets.append(b); }
+
+function buildPrompt(task){
+  const team = AG.map(a => `${a.id}: ${a.name}, ${a.role}. ${a.does} סקילים: ${a.skills.join(', ')}`).join('\n');
+  return `אתה מריץ ישיבת עבודה של צוות סוכני AI בסטודיו השיווק של NEWSITE, ומחזיר אותה כנתונים.
+
+הקשר על NEWSITE:
+${CONTEXT}
+
+הצוות (id: שם, תפקיד, מה עושה, סקילים):
+${team}
+
+המשימה מהאמן: ${task}
+
+כתוב את הישיבה כ-JSON Lines: כל שורה היא אובייקט JSON אחד שלם, בלי שום טקסט אחר ובלי גדר קוד.
+שורת דיבור: {"from":"<id>","to":"<id או all>","type":"assign|propose|object|reply|decide","text":"..."}
+כללים:
+- ceo פותח ב-assign אל all, ומזכיר בשם רק 2 עד 5 סוכנים שרלוונטיים למשימה.
+- הסוכנים מציעים לפי הסקילים שלהם. לפחות פעמיים מישהו מתנגד או מאתגר הצעה של אחר עם נימוק ענייני, והמוצע מגיב.
+- qa בודקת עובדות והבטחות. אם חסר מידע, סוכן אומר בדיוק מה חסר, ולא ממציא.
+- אסור להמציא מחירים, מבצעים, המלצות לקוחות או תוצאות שלא מופיעים בהקשר.
+- ceo סוגר ב-decide.
+- 9 עד 15 שורות. כל text עד שני משפטים, בעברית, בגוף ראשון.
+שורה אחרונה: {"final":{"title":"...","body":"..."}}. body הוא התוצר המלא עצמו (הקופי, התוכנית או המסמך), מוכן לשימוש, עם \\n בין שורות.`;
+}
+
+const ERR = {not_granted:'לא ניתן אישור להשתמש ב-Claude מהעמוד הזה.',sampling_disabled:'Claude לא זמין בחשבון הזה.',rate_limited:'יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.',session_expired:'צריך להתחבר מחדש ל-Claude.',refused:'Claude לא ענה על המשימה הזו. נסו לנסח אחרת.',empty_completion:'לא התקבלה תשובה. נסו לנסח קצר יותר.',prompt_too_large:'המשימה ארוכה מדי.'};
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const task = $('task').value.trim();
+  if (!task){ $('status').textContent = 'כתבו משימה קודם.'; $('task').focus(); return; }
+  if (!sample) return;
+  const my = reset('הישיבה: ' + task);
+  ctl = new AbortController();
+  $('go').disabled = true; $('stop').hidden = false; $('replay').disabled = true;
+  $('status').textContent = 'הצוות מתכנס… (הסוכנים חושבים לפני שהם מדברים, זה יכול לקחת חצי דקה)';
+  const queue = []; let done = false, wake = null, pending = '';
+  const push = item => { queue.push(item); if (wake){ const w = wake; wake = null; w(); } };
+  const eat = line => { line = line.trim(); if (!line) return; try { const o = JSON.parse(line); if (o && (o.final || o.from)) push(o); } catch {} };
+  const consumer = (async () => {
+    while (my === run){
+      if (queue.length){ const o = queue.shift(); if (o.final) showFinal(o.final); else { $('status').textContent = 'הישיבה רצה…'; await step(o, my); } }
+      else if (done) break;
+      else await new Promise(r => { wake = r; });
+    }
+  })();
+  try {
+    await sample(buildPrompt(task), {signal: ctl.signal, cache: false, onText: ({delta}) => {
+      const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(eat);
+    }});
+    eat(pending); pending = '';
+    done = true; if (wake){ const w = wake; wake = null; w(); }
+    await consumer;
+    if (my === run) $('status').textContent = $('final').hidden ? 'הישיבה הסתיימה בלי תוצר סופי. נסו שוב.' : 'הישיבה הסתיימה.';
+  } catch (err) {
+    done = true; if (wake){ const w = wake; wake = null; w(); }
+    if (err?.code === 'cancelled') $('status').textContent = 'הישיבה נעצרה.';
+    else { $('status').textContent = ERR[err?.code] || 'משהו השתבש בחיבור. נסו שוב.'; if (err?.code === 'not_granted' || err?.code === 'sampling_disabled'){ sample = null; $('go').textContent = 'לא זמין'; } }
+  } finally {
+    if (sample) $('go').disabled = false;
+    $('stop').hidden = true; $('replay').disabled = false; speaking = null; draw();
+  }
+});
+$('stop').onclick = () => ctl?.abort();
+
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('finalTitle').textContent + '\n\n' + $('finalBody').textContent); $('copyMsg').textContent = 'הועתק.'; }
+  catch { $('copyMsg').textContent = 'לא הצלחתי להעתיק. סמנו את הטקסט ידנית.'; }
+};
+
+showCard('ceo');
+renderExampleStatic();
+
+(async () => {
+  try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch { sample = null; }
+  if (sample){ $('go').disabled = false; $('go').textContent = 'כנסו את הצוות'; }
+  else { $('go').textContent = 'לא זמין כאן'; $('status').textContent = 'ישיבה חיה עובדת רק כשפותחים את העמוד ב-Claude. הדוגמה עובדת בכל מקום.'; }
+})();
+}
+</script>
