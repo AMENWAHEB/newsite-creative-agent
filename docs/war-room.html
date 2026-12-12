@@ -89,6 +89,17 @@ h2 small{font:12px var(--mono);color:var(--mute)}
 .card .av{grid-row:span 2;width:40px;height:40px}
 .card .sk{font:11.5px var(--mono);color:var(--mute);direction:ltr;text-align:right}
 .card p{grid-column:1/-1;margin:6px 0 0;color:var(--mute);font-size:14.5px}
+.hist{margin:0 0 48px}
+.hlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hlist li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:10px 12px;background:rgba(2,4,9,.6);border:1px solid var(--edge);border-inline-start:3px solid var(--sc,var(--cyan))}
+.hlist li.cur{border-color:var(--mag);box-shadow:0 0 14px rgba(255,43,214,.25)}
+.hlist .ht{font-weight:700;overflow-wrap:anywhere}
+.hlist .hm{font:12px var(--mono);color:var(--mute)}
+.hlist .hf{grid-column:1/-1;font-size:14px;color:var(--mute);margin:0}
+.hlist .ha{grid-row:1/3;grid-column:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.hlist .ha button{min-height:38px;padding:6px 12px;font-size:14px}
+.hlist .ha button.del{color:var(--red)}
+@media(max-width:600px){.hlist li{grid-template-columns:1fr}.hlist .ha{grid-row:auto;grid-column:1;justify-content:flex-start}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.console{order:-1}.core{height:440px}}
 @media(max-width:480px){.core{height:370px;min-height:350px}.pane{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -115,6 +126,7 @@ h2 small{font:12px var(--mono);color:var(--mute)}
           <button type="submit" class="go" id="go" disabled>מתחבר…</button>
           <button type="button" id="stop" hidden>עצור</button>
           <button type="button" id="replay">הדגמה</button>
+          <button type="button" id="histBtn" hidden>📜 היסטוריה</button>
           <button type="button" id="voice" aria-pressed="false" hidden>🔊 קריינות</button>
         </div>
         <p class="status" id="status" role="status"></p>
@@ -137,6 +149,12 @@ h2 small{font:12px var(--mono);color:var(--mute)}
     <div class="body" id="finalBody"></div>
     <div class="row"><button type="button" id="copy">העתק את התוצר</button><span class="status" id="copyMsg"></span></div>
   </article>
+
+  <section class="pane hist" data-tag="RUN_HISTORY" id="hist" hidden>
+    <h2 style="margin:10px 0 4px">היסטוריה <small>כל משימה שהרצתם נשמרת כאן</small></h2>
+    <p class="status" id="histMsg"></p>
+    <ol class="hlist" id="hlist"></ol>
+  </section>
 </main>
 
 <script>
@@ -360,17 +378,22 @@ async function playDemo(){
   showFinal(DEMO.final.title, ''); await typeInto($('finalBody'), DEMO.final.body, my);
   if (my !== run) return; st.ceo = 'done'; draw(); phase('end'); log(null, 'sys', 'ההדגמה הסתיימה. עכשיו תורכם: תנו משימה אמיתית.');
 }
-function renderDemoStatic(){
-  run++; resetSt(); phase('end');
-  log('ceo', 'sys', 'הדגמה מוקלטת: ' + DEMO.task);
-  for (const b of DEMO.bids.slice(-4)) log(b.id, 'bid', b.pitch, b.fit + '%');
-  log('ceo', 'decide', DEMO.plan.brief);
-  for (const a of RING) st[a.id] = DEMO.plan.assignments.some(x => x.id === a.id) ? 'done' : 'standby';
-  for (const x of DEMO.plan.assignments) { const t = term(x.id, x.subtask); t.querySelector('pre').textContent = DEMO.outputs[x.id]; t.querySelector('.st').className = 'st done'; t.querySelector('.st').textContent = 'DONE'; }
-  for (const o of DEMO.objections) { log(o.from, 'object', `${BY[o.to].name}: ${o.issue}`); addObjection(o); }
-  setStandby(DEMO.plan.assignments.map(x => x.id));
-  showFinal(DEMO.final.title, DEMO.final.body); draw();
+function renderStatic(d, label){
+  run++; resetSt(); fx.replaceChildren(); $('log').replaceChildren(); $('terms').replaceChildren(); $('standby').replaceChildren(); $('final').hidden = true;
+  phase(d.final ? 'end' : 'idle');
+  log('ceo', 'sys', label + d.task);
+  const bids = (d.bids || []).filter(b => BY[b.id]);
+  for (const b of [...bids].sort((x, y) => (x.fit || 0) - (y.fit || 0))) log(b.id, 'bid', b.pitch, `${+b.fit || 0}%`);
+  const asg = (d.plan?.assignments || []).filter(x => BY[x.id]);
+  if (d.plan?.brief) log('ceo', 'decide', d.plan.brief);
+  for (const a of RING) st[a.id] = asg.some(x => x.id === a.id) ? (d.outputs?.[a.id] ? 'done' : 'error') : 'standby';
+  for (const x of asg) { const t = term(x.id, x.subtask); const ok = d.outputs?.[x.id]; t.querySelector('pre').textContent = ok || '✖ לא הוגש בריצה הזו.'; t.querySelector('.st').className = 'st ' + (ok ? 'done' : 'error'); t.querySelector('.st').textContent = ok ? 'DONE' : 'ERROR'; }
+  for (const o of (d.objections || [])) if (BY[o.from] && BY[o.to]) { log(o.from, 'object', `${BY[o.to].name}: ${o.issue}`); addObjection(o); }
+  setStandby(asg.map(x => x.id));
+  if (d.final) showFinal(d.final.title, d.final.body);
+  draw();
 }
+const renderDemoStatic = () => renderStatic(DEMO, 'הדגמה מוקלטת: ');
 $('replay').onclick = playDemo;
 
 /* ---------- live run ---------- */
@@ -384,16 +407,18 @@ const say = (t, err) => { $('status').textContent = t; $('status').className = '
 
 async function runLive(task){
   const my = reset(task), signal = (ctl = new AbortController()).signal;
+  const rec = {task, at: Date.now(), status:'running', bids:[], plan:null, outputs:{}, objections:[], final:null};
   $('go').disabled = true; $('stop').hidden = false; $('replay').disabled = true;
   try {
     phase('bid'); say('> המכרז פתוח. הסוכנים קוראים את המשימה…'); log(null, 'sys', 'המכרז נפתח. כל סוכן מגיש הצעה לקחת את המשימה.');
     for (const a of RING) st[a.id] = 'bid'; draw();
     const bids = []; let plan = null;
     await streamCall(`אתה מנהל ישיבת פתיחה של צוות סוכני AI בסטודיו של NEWSITE.\n\nהקשר:\n${CONTEXT}\n\nהצוות:\n${team()}\n\nהמשימה מהאמן: ${task}\n\nכל אחד מ-10 הסוכנים מגיש הצעה לקחת את המשימה או חלק ממנה: למה דווקא הוא, ומה בדיוק יעשה. fit = כמה המשימה מתאימה לו (0-100), בכנות: מי שלא רלוונטי נותן ציון נמוך ואומר את זה.\nאחר כך המנהל מפרק את המשימה ל-2 עד 5 חלקים שונים שלא חופפים, ומקצה כל חלק לסוכן המתאים ביותר. תמר (qa) לא מקבלת חלק בעבודה, היא בודקת בסוף.\n\nכתוב JSON Lines בלבד, אובייקט שלם בכל שורה, בלי טקסט אחר ובלי גדר קוד:\n{"bid":{"id":"<id>","fit":<0-100>,"pitch":"משפט אחד, גוף ראשון, עברית"}}   ← 10 שורות, אחת לכל סוכן, מהנמוך לגבוה\n{"plan":{"brief":"המשימה במשפט","assignments":[{"id":"<id>","subtask":"מה בדיוק הוא מייצר, משפט אחד"}],"missing":["מידע שחסר ורק האמן יודע"]}}`,
-      o => { if (o.bid && BY[o.bid.id] && o.bid.id !== 'ceo') { const b = o.bid; bids.push(b); setSt(b.id, 'bid'); packet(b.id, 'ceo', KC.bid, my); log(b.id, 'bid', b.pitch, `${Math.max(0, Math.min(100, +b.fit || 0))}%`); } else if (o.plan) plan = o.plan; }, signal);
+      o => { if (o.bid && BY[o.bid.id] && o.bid.id !== 'ceo') { const b = o.bid; bids.push(b); rec.bids.push({id:b.id, fit:+b.fit || 0, pitch:String(b.pitch || '')}); setSt(b.id, 'bid'); packet(b.id, 'ceo', KC.bid, my); log(b.id, 'bid', b.pitch, `${Math.max(0, Math.min(100, +b.fit || 0))}%`); } else if (o.plan) plan = o.plan; }, signal);
     if (my !== run) return;
     if (!plan?.assignments?.length) throw {code:'bad_plan'};
-    const asg = await showPlan(plan, my); if (my !== run) return;
+    const asg = await showPlan(plan, my);
+    rec.plan = {brief:String(plan.brief || ''), assignments:asg.map(x => ({id:x.id, subtask:String(x.subtask || '')})), missing:(plan.missing || []).map(String).slice(0, 3)}; if (my !== run) return;
     if (!asg.length) throw {code:'bad_plan'};
 
     phase('work'); say('> הסוכנים עובדים במקביל…');
@@ -406,7 +431,7 @@ async function runLive(task){
         const r = await sample(`${expert(x.id)}\n\nהקשר על NEWSITE:\n${CONTEXT}\n\nהמשימה של הצוות: ${task}\nהחלק שלך: ${x.subtask}\nמה האחרים עושים במקביל (אל תעשה את החלק שלהם):\n${others(x)}\n\nכתוב רק את התוצר שלך, מוכן לשימוש, בעברית, עד 200 מילים. טקסט פשוט: שורות קצרות, אפשר • לרשימות, בלי markdown, בלי כוכביות ובלי הקדמות. אל תמציא מספרים, מבצעים או המלצות. אם חסר מידע, כתוב בשורה האחרונה "חסר:" ומה.`,
           {signal, cache:false, onText: ({text}) => { pre.textContent = text; pre.scrollTop = pre.scrollHeight; }});
         if (my !== run) return;
-        outs[x.id] = r.text; pre.textContent = r.text; setSt(x.id, 'done'); packet(x.id, 'ceo', KC.done, my); log(x.id, 'done', 'הגשתי את החלק שלי.');
+        outs[x.id] = r.text; rec.outputs[x.id] = r.text; pre.textContent = r.text; setSt(x.id, 'done'); packet(x.id, 'ceo', KC.done, my); log(x.id, 'done', 'הגשתי את החלק שלי.');
       } catch (e) { if (e?.code === 'cancelled') throw e; setSt(x.id, 'error'); pre.textContent = (e?.text ? e.text + '\n\n' : '') + '✖ ' + (ERR[e?.code] || 'העבודה נקטעה.'); }
       finally { pre.classList.remove('live'); }
     }));
@@ -417,7 +442,7 @@ async function runLive(task){
     phase('review'); say('> בקרת איכות ועמיתים בודקים…'); setSt('qa', 'working');
     const objs = [];
     await streamCall(`אתם צוות הבקרה של NEWSITE. תמר (qa) בודקת, וגם כל סוכן מהצוות רשאי להתנגד לעבודה של עמית כשהיא פוגעת בתחום שלו.\n\nהקשר:\n${CONTEXT}\n\nהצוות:\n${team()}\n\nכללי הבדיקה של תמר:\n- ${(KB.qa?.rules || ['אין הבטחות שאין לנו','אין ניסוחים שנשמעים כמו AI','עובדות מדויקות בלבד']).join('\n- ')}\n\nהמשימה: ${task}\n\nהעבודות שהוגשו:\n${pack}\n\nמצאו 1 עד 4 בעיות אמיתיות וספציפיות, לא העדפות סגנון. כתבו JSON Lines בלבד:\n{"objection":{"from":"<id של המתנגד>","to":"<id של מי שהגיש>","issue":"הבעיה, משפט אחד","fix":"התיקון, משפט אחד"}}\nבסוף: {"ok":true}`,
-      o => { const x = o.objection; if (x && BY[x.from] && outs[x.to]) { objs.push(x); if (st[x.from] === 'standby') setSt(x.from, 'bid'); packet(x.from, x.to, KC.object, my); setSt(x.to, 'fix'); log(x.from, 'object', `${BY[x.to].name}: ${x.issue}`); addObjection(x); } }, signal)
+      o => { const x = o.objection; if (x && BY[x.from] && outs[x.to]) { objs.push(x); rec.objections.push({from:x.from, to:x.to, issue:String(x.issue || ''), fix:String(x.fix || '')}); if (st[x.from] === 'standby') setSt(x.from, 'bid'); packet(x.from, x.to, KC.object, my); setSt(x.to, 'fix'); log(x.from, 'object', `${BY[x.to].name}: ${x.issue}`); addObjection(x); } }, signal)
       .catch(e => { if (e?.code === 'cancelled') throw e; log(null, 'sys', 'הבקרה לא הושלמה, ממשיכים בלעדיה.'); });
     if (my !== run) return;
     setSt('qa', 'done');
@@ -429,11 +454,13 @@ async function runLive(task){
     const r = await sample(fin, {signal, cache:false, onText: ({text}) => { const [t, ...b] = text.split('\n'); $('finalTitle').textContent = t.replace(/^#+\s*/, ''); $('finalBody').textContent = b.join('\n').trim(); }});
     if (my !== run) return;
     const [t, ...b] = r.text.split('\n'); showFinal(t.replace(/^#+\s*/, ''), b.join('\n').trim());
+    rec.final = {title:$('finalTitle').textContent, body:$('finalBody').textContent}; rec.status = 'done';
     for (const o of objs) setSt(o.to, 'done');
     st.ceo = 'done'; draw(); phase('end'); log(null, 'sys', 'התוצר נמסר.'); say('> הושלם.' + (r.truncated ? ' התוצר נחתך באורך.' : ''));
     if (voiceOn && tts) tts.speak(`התוצר מוכן: ${t}`, {voice:'glassy', language:'he'}).catch(() => {});
     $('final').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
   } catch (e) {
+    rec.status = e?.code === 'cancelled' ? 'stopped' : 'error';
     if (e?.code === 'cancelled') say('> הישיבה נעצרה.');
     else if (e?.code === 'bad_plan') say('> המנהל לא הצליח לפרק את המשימה. נסו לנסח אחרת.', true);
     else if (e?.code === 'no_outputs') say('> אף סוכן לא הצליח להגיש. נסו שוב.', true);
@@ -441,6 +468,7 @@ async function runLive(task){
     st.ceo = 'idle'; draw();
   } finally {
     $('finalBody').classList.remove('live');
+    saveRun(rec);
     if (sample) $('go').disabled = false; $('stop').hidden = true; $('replay').disabled = false;
   }
 }
@@ -466,6 +494,48 @@ mic.onclick = () => {
   });
 };
 $('voice').onclick = () => { voiceOn = !voiceOn; $('voice').setAttribute('aria-pressed', String(voiceOn)); if (!voiceOn) tts?.stop?.(); };
+
+/* ---------- history ---------- */
+let db = null, curRun = null;
+const SCOL = {done:'#39ff88', stopped:'#ffc400', error:'#ff3b5c', running:'#00e5ff'};
+const SNAME = {done:'הושלם', stopped:'נעצר', error:'נכשל', running:'רץ'};
+async function saveRun(rec){
+  if (!db || (!rec.bids.length && !rec.plan)) return;
+  if (rec.status === 'running') rec.status = 'stopped';
+  try { const ref = await db.collection('runs').add(rec); curRun = ref.id; markCur(); }
+  catch (e) { $('histMsg').textContent = e?.code === 'quota_exceeded' ? 'ההיסטוריה מלאה. מחקו ריצות ישנות.' : 'הריצה לא נשמרה בהיסטוריה.'; }
+}
+function markCur(){ for (const li of $('hlist').children) li.classList.toggle('cur', li.dataset.id === curRun); }
+const fmt = ms => { const d = new Date(ms); return d.toLocaleDateString('he-IL', {day:'2-digit', month:'2-digit'}) + ' ' + d.toTimeString().slice(0, 5); };
+function renderHistory(docs){
+  const ol = $('hlist'); ol.replaceChildren();
+  if (!docs.length) { $('histMsg').textContent = 'עוד אין כאן כלום. כל משימה שתריצו תישמר כאן אוטומטית.'; return; }
+  $('histMsg').textContent = `${docs.length} ריצות שמורות`;
+  for (const doc of docs) {
+    const d = doc.data(); if (!d) continue;
+    const li = document.createElement('li'); li.dataset.id = doc.id; li.style.setProperty('--sc', SCOL[d.status] || 'var(--edge)');
+    const t = document.createElement('div'); t.className = 'ht'; t.textContent = String(d.task || '');
+    const m = document.createElement('div'); m.className = 'hm'; m.textContent = `${fmt(+d.at || 0)} · ${(d.plan?.assignments || []).length} AGENTS · ${(SNAME[d.status] || '').toString()}`;
+    const f = document.createElement('p'); f.className = 'hf'; f.textContent = d.final?.title ? '← ' + d.final.title : (d.status === 'done' ? '' : 'אין תוצר סופי בריצה הזו');
+    const a = document.createElement('div'); a.className = 'ha';
+    const open = document.createElement('button'); open.type = 'button'; open.textContent = 'פתח';
+    open.onclick = () => { curRun = doc.id; markCur(); renderStatic(d, 'מההיסטוריה · ' + fmt(+d.at || 0) + ' · '); say('> מוצג מההיסטוריה.'); stage.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); };
+    const again = document.createElement('button'); again.type = 'button'; again.textContent = 'הרץ שוב';
+    again.onclick = () => { $('task').value = String(d.task || ''); if (sample && $('stop').hidden) runLive($('task').value); else { $('task').focus(); say('> המשימה הועתקה לתיבה.'); } window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); };
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = 'מחק';
+    del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'בטוח?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'מחק'; }, 3000); return; } del.disabled = true; try { await db.collection('runs').doc(doc.id).delete(); } catch { del.disabled = false; $('histMsg').textContent = 'המחיקה לא הצליחה.'; } };
+    a.append(open, again, del); li.append(t, a, m, f); ol.append(li);
+  }
+  markCur();
+}
+$('histBtn').onclick = () => $('hist').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+(async () => {
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) return;
+  $('hist').hidden = false; $('histBtn').hidden = false; $('histMsg').textContent = 'טוען היסטוריה…';
+  const timer = setTimeout(() => { $('histMsg').textContent = 'ההיסטוריה עוד לא נטענה. היא תופיע כשהחיבור יחזור.'; }, 10000);
+  db.collection('runs').orderBy('at', 'desc').limit(100).onSnapshot(snap => { if (!snap.metadata.fromCache) clearTimeout(timer); renderHistory(snap.docs); }, () => { clearTimeout(timer); $('histMsg').textContent = 'אי אפשר לקרוא את ההיסטוריה כרגע.'; });
+})();
 
 showCard('ceo'); renderDemoStatic();
 (async () => {
