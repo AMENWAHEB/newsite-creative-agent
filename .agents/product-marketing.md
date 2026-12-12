@@ -92,7 +92,7 @@
 
 ## Goals
 **Business goal:** **חסר**
-**Conversion action:** **חסר:** השארת פרטים? וואטסאפ? שיחה?
+**Conversion action:** שיחה עם נציג. מגיעים אליה דרך פלואו וואטסאפ אחרי ה-VSL (`docs/whatsapp-vsl-followup.md`).
 **Current metrics:** **חסר**
 
 ## Paid Ads (optional)
