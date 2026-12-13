@@ -21,6 +21,7 @@ Telegram bot (`agent.py`, deployed as a Procfile worker) that makes marketing co
 | SEO | `seo-audit`, `ai-seo`, `schema`, or `seo:seo` for Hebrew/Israeli SEO |
 | Marketing images | `image`; generation via the myallin tools |
 | Video from code (MP4) | `hyperframes` and its sibling skills |
+| Directing a full video (storyboard, timing, sound design, QA) | `motion-video-director` when installed at user level (`~/.claude/skills/`); render with `hyperframes` or its own renderer. Personal licence: never copy its files into this public repo |
 | Building or redesigning a web page | `taste-skill` or `frontend-design`, with `ui-ux-pro-max` for palettes/fonts; review with `impeccable`, `apple-design` |
 | Diagrams, flowcharts, timelines | `diagram-design` |
 | Code changes to the bot | `karpathy-guidelines`; bugs: `systematic-debugging`; before saying "done": `verification-before-completion` |
