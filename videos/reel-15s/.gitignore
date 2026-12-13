@@ -1,0 +1,7 @@
+renders/
+cache/
+node_modules/
+.env
+# Copied from the personally licensed motion-video-director skill: never commit (public repo)
+src/render.js
+src/main.js

@@ -1,0 +1,30 @@
+{
+  "fps": 30,
+  "duration": 15,
+  "scenes": {"hook": [0, 2.6], "problem": [2.6, 5.6], "solution": [5.6, 9.8], "price": [9.8, 12.6], "cta": [12.6, 15]},
+  "cues": [
+    {"id": "hook_line", "t": 0.15, "sfx": "tick", "db": -12},
+    {"id": "hook_slam", "t": 0.55, "sfx": "drop", "db": -4},
+    {"id": "whoosh1", "t": 2.6, "sfx": "swish", "db": -10},
+    {"id": "prob1", "t": 2.8, "sfx": "pop", "db": -8},
+    {"id": "strike1", "t": 3.3, "sfx": "tick", "db": -11},
+    {"id": "prob2", "t": 3.6, "sfx": "pop", "db": -8},
+    {"id": "strike2", "t": 4.1, "sfx": "tick", "db": -11},
+    {"id": "prob3", "t": 4.4, "sfx": "pop", "db": -8},
+    {"id": "strike3", "t": 4.95, "sfx": "tick", "db": -11},
+    {"id": "whoosh2", "t": 5.6, "sfx": "swish", "db": -10},
+    {"id": "sol_title", "t": 5.75, "sfx": "pop", "db": -9},
+    {"id": "card_in", "t": 6.05, "sfx": "swish", "db": -15},
+    {"id": "chip1", "t": 6.9, "sfx": "pop", "db": -10},
+    {"id": "chip2", "t": 7.25, "sfx": "pop", "db": -10},
+    {"id": "chip3", "t": 7.6, "sfx": "pop", "db": -10},
+    {"id": "chip4", "t": 7.95, "sfx": "pop", "db": -10},
+    {"id": "whoosh3", "t": 9.8, "sfx": "swish", "db": -10},
+    {"id": "count_start", "t": 10.0, "sfx": "ticks", "db": -18, "until": 10.9, "every": 0.075},
+    {"id": "price_land", "t": 10.95, "sfx": "drop", "db": -4},
+    {"id": "price_sub", "t": 11.4, "sfx": "tick", "db": -12},
+    {"id": "whoosh4", "t": 12.6, "sfx": "swish", "db": -10},
+    {"id": "logo", "t": 12.75, "sfx": "drop", "db": -8},
+    {"id": "cta_btn", "t": 13.35, "sfx": "pop", "db": -6}
+  ]
+}
