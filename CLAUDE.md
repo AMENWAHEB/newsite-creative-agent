@@ -3,6 +3,7 @@
 Telegram bot (`agent.py`, deployed as a Procfile worker) that makes marketing content for NEWSITE: website subscriptions at 299₪/month for Israeli small businesses, in Hebrew and Arabic. The person working here is non-technical and writes in Hebrew: answer in Hebrew, plainly.
 
 ## Context to read first
+- **Shared brain:** the person's knowledge base (standing rules, project map, who does what, editing know-how) lives on his Mac in `~/.claude/brain/`, not in this public repo. A cloud session can't see the Mac: for video/DaVinci editing or his files, call `list_computer_folders` then `request_computer_folder` for the `עריכת-וידאו` folder, read `~/.claude/brain/README.md` there with `_host`, and follow it. Never promise DaVinci edits from the cloud without that attach. Don't make him re-explain what's written there.
 - `.agents/product-marketing.md`: NEWSITE positioning, audience, voice. Every marketing skill reads it. Lines marked **חסר** are unknown: ask, never invent prices, results or testimonials.
 - `docs/playbook.md`: what tools we have and when to use them. Update its changelog when adding a tool.
 
