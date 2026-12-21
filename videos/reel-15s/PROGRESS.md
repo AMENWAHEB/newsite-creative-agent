@@ -10,3 +10,5 @@
 - v2 (Earshot one-shots) sounded cheap: mono, dead silence between hits, too many small sounds.
 - v3 = `tools/score.py`: continuous stereo score that follows the story (dark → bright → peak → resolve), three layered big hits (sub + transient + air) with reverse swells, tuned plucks instead of pops, shared reverb, master −14 LUFS / −1 dBTP.
 - Approved: "הרבה יותר טוב". This is the sound direction for NEWSITE motion videos.
+
+## 2026-12-21: FINAL = renders/final/newsite-reel-15s-v3.mp4 (approved by the person)
